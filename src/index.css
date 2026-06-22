@@ -1,111 +1,642 @@
+@import "tailwindcss";
+
+/* ────────────────────────────────────────────────────────────────────────────
+   DESIGN SYSTEM — Dark Luxury / Ethereal Glass
+   Font: system-grotesk stack (Geist if loaded, else SF Pro, then fallbacks)
+   Palette: OLED black · zinc-900 · zinc-600 · white/80 · accent: #e2e2e2
+   ──────────────────────────────────────────────────────────────────────────── */
+
 :root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+  /* make the --bg brown */
+  --bg: #1e1c1c;
+  --surface: #0f0f0f;
+  --border: rgba(255, 255, 255, 0.07);
+  --border-hi: rgba(255, 255, 255, 0.12);
+  --text-primary: #f0f0f0;
+  --text-secondary: rgba(240, 240, 240, 0.45);
+  --text-tertiary: rgba(240, 240, 240, 0.936);
+  --accent: #d4d4d4;
 
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
+  --radius-outer: 2rem;
+  --radius-inner: calc(2rem - 6px);
 
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-soft: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* ── Reset ─────────────────────────────────────────────────────────────────── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
   background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
+  color: var(--text-primary);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
-
-  #social .button-icon {
-    filter: invert(1) brightness(2);
-  }
-}
-
-#root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
 }
 
 body {
-  margin: 0;
+  font-family:
+    "Geist", "SF Pro Display", -apple-system, "Helvetica Neue", sans-serif;
+  background: var(--bg);
+  overflow-x: hidden;
 }
 
-h1,
-h2 {
-  font-family: var(--heading);
+/* ── Hero ──────────────────────────────────────────────────────────────────── */
+.hero-section {
+  position: relative;
+  min-height: 100dvh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 0 clamp(2rem, 8vw, 7rem);
+  background: var(--bg);
+  overflow: hidden;
+}
+
+/* Subtle grain overlay — fixed, pointer-events none, zero perf cost */
+.hero-noise {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  opacity: 1;
+}
+
+/* Radial ambient glow behind hero text */
+.hero-section::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 60% 55% at 20% 50%, rgba(120, 120, 140, 0.08) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 40% at 80% 20%, rgba(80, 80, 100, 0.05) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 1;
+  max-width: 720px;
+}
+
+.hero-eyebrow {
+  display: inline-block;
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
   font-weight: 500;
-  color: var(--text-h);
+  margin-bottom: 2rem;
 }
 
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
-  }
-}
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
-  }
-}
-p {
-  margin: 0;
+.hero-title {
+  font-size: clamp(4rem, 10vw, 9rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  color: var(--text-primary);
+  margin-bottom: 2rem;
 }
 
-code,
-.counter {
-  font-family: var(--mono);
+.hero-title em {
+  font-style: italic;
+  font-weight: 300;
+  color: var(--text-secondary);
+}
+
+.hero-sub {
+  font-size: clamp(0.9rem, 1.4vw, 1.05rem);
+  color: var(--text-secondary);
+  line-height: 1.65;
+  max-width: 36ch;
+}
+
+/* Scroll cue — bottom-right corner */
+.hero-scroll-cue {
+  position: absolute;
+  right: clamp(2rem, 4vw, 4rem);
+  bottom: 2.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--text-tertiary);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.scroll-line {
+  width: 1px;
+  height: 56px;
+  background: linear-gradient(to bottom, var(--text-tertiary), transparent);
+  animation: scrollPulse 2.4s ease-in-out infinite;
+}
+
+@keyframes scrollPulse {
+
+  0%,
+  100% {
+    opacity: 0.3;
+    transform: scaleY(1);
+  }
+
+  50% {
+    opacity: 0.7;
+    transform: scaleY(1.15);
+  }
+}
+
+/* ── Carousel container ────────────────────────────────────────────────────── */
+.carousel-container {
+  position: relative;
+  padding-top: 12dvh;
+  background-color: #1e1c1c;
+  /* Total height = cards × 100dvh — GSAP pinSpacing:false means we set this manually */
+  /* The last card needs at least 100dvh of scroll room after it */
+}
+
+/* ── Carousel card (full-screen sticky slot) ───────────────────────────────── */
+.carousel-card {
+  position: relative;
+  width: 100%;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+  padding: clamp(1rem, 3vw, 2.5rem);
+}
+
+/* Dark tint overlay — fades in as card is covered by next one */
+.card-overlay {
+  position: absolute;
+  inset: 0;
+  background: var(--bg);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* ── Double-bezel architecture ─────────────────────────────────────────────── */
+.card-bezel-outer {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: min(900px, calc(100vw - 2rem));
+  /* Outer shell */
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-outer);
+  padding: 6px;
+  /* Outer ambient shadow */
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 32px 80px rgba(0, 0, 0, 0.6),
+    0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+/* Inner core */
+.card-inner {
+  position: relative;
+  width: 100%;
+  border-radius: var(--radius-inner);
+  overflow: hidden;
+  background: #111;
+  /* Inset highlight — glass plate illusion */
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.1);
+  /* will-change for GSAP scale/opacity/blur transforms */
+  will-change: transform, opacity, filter;
+}
+
+/* ── Video wrapper — 16:9 aspect ratio ─────────────────────────────────────── */
+.card-video-wrapper {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+}
+
+.card-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  /* Subtle hover scale via CSS — GSAP handles the scroll scale */
+  transition: transform 0.8s var(--ease-soft);
+}
+
+.card-inner:hover .card-video {
+  transform: scale(1.03);
+}
+
+/* Bottom gradient scrim so metadata is always readable */
+.card-video-wrapper::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top,
+      rgba(0, 0, 0, 0.72) 0%,
+      rgba(0, 0, 0, 0.1) 45%,
+      transparent 70%);
+  pointer-events: none;
+}
+
+/* ── Card metadata overlay ─────────────────────────────────────────────────── */
+.card-meta {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: clamp(1.25rem, 3vw, 2rem) clamp(1.25rem, 3vw, 2rem);
+}
+
+.card-meta-left {
+  display: flex;
+  align-items: flex-end;
+  gap: 1.25rem;
+}
+
+.card-label {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: rgba(255, 255, 255, 0.4);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  padding-bottom: 0.15em;
+  /* baseline alignment with title */
+}
+
+.card-meta-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.card-title {
+  font-size: clamp(1.4rem, 3.5vw, 2.4rem);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: #fff;
+}
+
+.card-sub {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.35);
+}
+
+.card-meta-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.card-counter {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: rgba(255, 255, 255, 0.3);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Awwwards Footer ───────────────────────────────────────────────────────── */
+.aw-footer {
+  position: relative;
+  background: var(--bg);
+  border-top: 1px solid var(--border);
+  overflow: hidden;
+}
+
+/* — Marquee strip — */
+.aw-footer__marquee {
+  width: 100%;
+  overflow: hidden;
+  border-bottom: 1px solid var(--border);
+  padding: 1.1rem 0;
+}
+
+.aw-footer__marquee-track {
+  display: flex;
+  width: max-content;
+  animation: awMarquee 18s linear infinite;
+}
+
+.aw-footer__marquee-item {
+  white-space: nowrap;
+  font-size: clamp(0.8rem, 1.2vw, 0.9rem);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+  padding-right: 3.5rem;
+}
+
+.aw-footer__marquee-item em {
+  font-style: normal;
+  margin-left: 3.5rem;
+  /* opacity: 1; */
+}
+
+@keyframes awMarquee {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* — Body grid — */
+.aw-footer__body {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: clamp(2rem, 6vw, 6rem);
+  align-items: start;
+  padding: clamp(3rem, 7vw, 6rem) clamp(2rem, 6vw, 5rem);
+}
+
+/* — Brand block — */
+.aw-footer__logotype {
+  font-size: clamp(2.8rem, 6vw, 5.5rem);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: var(--text-primary);
+  margin-bottom: 1.75rem;
+}
+
+.aw-footer__logotype em {
+  font-style: italic;
+  font-weight: 300;
+  color: var(--text-secondary);
+}
+
+.aw-footer__tagline {
+  font-size: 0.8rem;
+  line-height: 1.7;
+  color: var(--text-secondary);
+  max-width: 22ch;
+}
+
+/* — Nav — */
+.aw-footer__nav {
+  display: flex;
+  gap: clamp(2rem, 4vw, 4rem);
+  padding-top: 0.25rem;
+}
+
+.aw-footer__nav-col {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  min-width: 110px;
+}
+
+.aw-footer__nav-label {
+  font-size: 9.5px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+  font-weight: 500;
+  margin-bottom: 0.4rem;
+}
+
+.aw-footer__link {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  text-decoration: none;
+  position: relative;
+  display: inline-block;
+  transition: color 0.3s var(--ease-expo);
+}
+
+.aw-footer__link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 0;
+  height: 1px;
+  background: var(--text-primary);
+  transition: width 0.35s var(--ease-expo);
+}
+
+.aw-footer__link:hover {
+  color: var(--text-primary);
+}
+
+.aw-footer__link:hover::after {
+  width: 100%;
+}
+
+/* — CTA block — */
+.aw-footer__cta-block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: space-between;
+  height: 100%;
+  gap: 2.5rem;
+  padding-top: 0.25rem;
+}
+
+/* Pill CTA with nested arrow icon */
+.aw-footer__cta {
   display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.75rem 1rem 0.75rem 1.4rem;
+  border-radius: 9999px;
+  border: 1px solid var(--border-hi);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-primary);
+  text-decoration: none;
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  transition: background 0.35s var(--ease-expo), border-color 0.35s var(--ease-expo);
 }
 
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
+.aw-footer__cta:hover {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.aw-footer__cta-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 0.85rem;
+  transition: transform 0.4s var(--ease-expo), background 0.35s var(--ease-expo);
+}
+
+.aw-footer__cta:hover .aw-footer__cta-icon {
+  transform: translate(2px, -2px);
+  background: rgba(255, 255, 255, 0.15);
+}
+
+/* Socials */
+.aw-footer__socials {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.6rem;
+}
+
+.aw-footer__social-link {
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  color: var(--text-tertiary);
+  text-decoration: none;
+  position: relative;
+  display: inline-block;
+  transition: color 0.3s var(--ease-expo);
+}
+
+.aw-footer__social-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 0;
+  height: 1px;
+  background: var(--text-secondary);
+  transition: width 0.3s var(--ease-expo);
+}
+
+.aw-footer__social-link:hover {
+  color: var(--text-secondary);
+}
+
+.aw-footer__social-link:hover::after {
+  width: 100%;
+}
+
+/* — Bottom bar — */
+.aw-footer__bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.25rem clamp(2rem, 6vw, 5rem);
+  border-top: 1px solid var(--border);
+}
+
+.aw-footer__copy,
+.aw-footer__locale,
+.aw-footer__legal {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--text-tertiary);
+}
+
+.aw-footer__bottom-right {
+  display: flex;
+  gap: 1.5rem;
+}
+
+/* ── Reduced-motion overrides ──────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .scroll-line {
+    animation: none;
+    opacity: 0.4;
+  }
+
+  .card-video {
+    transition: none;
+  }
+}
+
+/* ── Mobile responsive (<768px) ───────────────────────────────────────────── */
+@media (max-width: 767px) {
+  .hero-section {
+    padding: 0 1.25rem;
+    align-items: flex-end;
+    padding-bottom: 4rem;
+  }
+
+  .hero-title {
+    letter-spacing: -0.025em;
+  }
+
+  .hero-scroll-cue {
+    right: 1.25rem;
+    bottom: 1.5rem;
+  }
+
+  .carousel-card {
+    padding: 0.75rem;
+  }
+
+  .card-bezel-outer {
+    border-radius: 1.25rem;
+    padding: 4px;
+  }
+
+  .card-inner {
+    border-radius: calc(1.25rem - 4px);
+  }
+
+  .card-meta {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+  }
+
+  .card-meta-right {
+    display: none;
+  }
+
+  /* Footer mobile */
+  .aw-footer__body {
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+    padding: 2.5rem 1.25rem;
+  }
+
+  .aw-footer__cta-block {
+    align-items: flex-start;
+  }
+
+  .aw-footer__socials {
+    align-items: flex-start;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.5rem;
+  }
+
+  .aw-footer__bottom {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding: 1.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aw-footer__marquee-track {
+    animation: none;
+  }
 }
