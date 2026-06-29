@@ -1,8 +1,10 @@
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { ReactLenis } from 'lenis/react';
+import { RepeatTextScrollFx } from "./utils/repeatTextScrollFx";
+import heroVisual from "./assets/hero_temporal_motion.png";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -47,6 +49,9 @@ const videosList = [
 
 function App() {
   const containerRef = useRef<HTMLDivElement>(null);
+  const marqueeRef = useRef<HTMLDivElement>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  // const expandedRef = useRef<HTMLDivElement>(null);
 
   useGSAP(
     () => {
@@ -118,8 +123,151 @@ function App() {
     { scope: containerRef, dependencies: [] }
   );
 
+  // ── Horizontal text repetition effect ────────────────────────────────
+  useGSAP(
+    () => {
+      if (!marqueeRef.current) return;
+
+      const rows = gsap.utils.toArray<HTMLElement>(
+        ".marquee-row",
+        marqueeRef.current
+      );
+
+      rows.forEach((row, i) => {
+        const direction = i % 2 === 0 ? -1 : 1;
+        const distance = 180;
+
+        gsap.fromTo(
+          row,
+          { x: direction * distance * -1 },
+          {
+            x: direction * distance,
+            ease: "none",
+            scrollTrigger: {
+              trigger: marqueeRef.current,
+              start: "top bottom",
+              end: "bottom top",
+              scrub: 1.5,
+            },
+          }
+        );
+      });
+    },
+    { scope: marqueeRef, dependencies: [] }
+  );
+
+  // ── Horizontal letter expansion effect ──────────────────────────────
+  // useGSAP(
+  //   () => {
+  //     if (!expandedRef.current) return;
+
+  //     const rows = gsap.utils.toArray<HTMLElement>(
+  //       ".expand-row",
+  //       expandedRef.current
+  //     );
+
+  //     rows.forEach((row, rowIdx) => {
+  //       const letters = gsap.utils.toArray<HTMLElement>(".expand-letter", row);
+  //       const isOdd = rowIdx % 2 !== 0;
+
+  //       // Each letter starts squished (scaleX near 0) and expands to full width
+  //       gsap.fromTo(
+  //         letters,
+  //         {
+  //           scaleX: 0.04,
+  //           opacity: 0,
+  //         },
+  //         {
+  //           scaleX: 1,
+  //           opacity: 1,
+  //           ease: "power2.out",
+  //           stagger: {
+  //             each: isOdd ? -0.04 : 0.04, // reverse stagger on odd rows
+  //             from: isOdd ? "end" : "start",
+  //           },
+  //           scrollTrigger: {
+  //             trigger: expandedRef.current,
+  //             start: "top 85%",
+  //             end: "center center",
+  //             scrub: 2,
+  //           },
+  //         }
+  //       );
+  //     });
+  //   },
+  //   { scope: expandedRef, dependencies: [] }
+  // );
+
+  useGSAP(
+    () => {
+      if (menuOpen) {
+        gsap.to(".aw-header", { yPercent: 0, duration: 0.3, ease: "power2.out" });
+        return;
+      }
+
+      const showAnim = gsap.fromTo(".aw-header",
+        { yPercent: 0 },
+        { yPercent: -120, duration: 0.35, ease: "power2.out", paused: true }
+      );
+
+      ScrollTrigger.create({
+        start: "top -80",
+        onUpdate: (self) => {
+          if (self.direction === 1) {
+            showAnim.play();
+          } else {
+            showAnim.reverse();
+          }
+        }
+      });
+    },
+    { dependencies: [menuOpen] }
+  );
+
   return (
     <ReactLenis root>
+      {/* ── Header ── */}
+      <header className="aw-header">
+        <div className="aw-header__inner">
+          <div className="aw-header__brand">
+            <span className="aw-header__logo">Restoker</span>
+          </div>
+          <nav className="aw-header__nav">
+            <a href="#" className="aw-header__nav-link">Work</a>
+            <a href="#" className="aw-header__nav-link">Studio</a>
+            <a href="#" className="aw-header__nav-link">Contact</a>
+          </nav>
+          <div className="aw-header__cta-wrapper">
+            <a href="mailto:hello@studio.io" className="aw-header__cta">
+              <span>Start project</span>
+              <span className="aw-header__cta-icon" aria-hidden="true">↗</span>
+            </a>
+          </div>
+          <button
+            className="aw-header__toggle"
+            onClick={() => setMenuOpen(!menuOpen)}
+            aria-label="Toggle menu"
+            aria-expanded={menuOpen}
+          >
+            <span className={`aw-header__toggle-line ${menuOpen ? 'active' : ''}`} />
+            <span className={`aw-header__toggle-line ${menuOpen ? 'active' : ''}`} />
+          </button>
+        </div>
+      </header>
+
+      {/* Fullscreen Overlay Menu */}
+      <div className={`aw-menu-overlay ${menuOpen ? 'active' : ''}`}>
+        <div className="aw-menu-overlay__bg" onClick={() => setMenuOpen(false)} />
+        <div className="aw-menu-overlay__content">
+          <nav className="aw-menu-overlay__nav">
+            <a href="#" className="aw-menu-overlay__link" style={{ '--idx': 0 } as any} onClick={() => setMenuOpen(false)}>Work</a>
+            <a href="#" className="aw-menu-overlay__link" style={{ '--idx': 1 } as any} onClick={() => setMenuOpen(false)}>Studio</a>
+            <a href="#" className="aw-menu-overlay__link" style={{ '--idx': 2 } as any} onClick={() => setMenuOpen(false)}>Process</a>
+            <a href="#" className="aw-menu-overlay__link" style={{ '--idx': 3 } as any} onClick={() => setMenuOpen(false)}>Contact</a>
+          </nav>
+        </div>
+      </div>
+
       {/* ── Hero ─────────────────────────────────────────────────────── */}
       <section className="hero-section">
         <div className="hero-noise" aria-hidden="true" />
@@ -137,12 +285,74 @@ function App() {
           </p>
         </div>
 
-        <div className="hero-scroll-cue" aria-hidden="true">
-          <span>Scroll</span>
-          <div className="scroll-line" />
+        <div className="hero-visual-wrapper">
+          <div className="hero-visual-overlay" />
+          <img
+            className="hero-visual-img"
+            src={heroVisual}
+            alt="Abstract 3D digital sculpture representing light and motion in warm bronze tones"
+          />
         </div>
+
+        <div className="hero-scroll-cue" aria-hidden="true" onClick={() => window.scrollBy({ top: window.innerHeight, behavior: 'smooth' })}>
+          <span className="scroll-text">Gently scroll down 🤫</span>
+          <div className="mouse-icon">
+            <div className="mouse-wheel" />
+          </div>
+        </div>
+
+        {/* <div className="hero-logo-label" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2">
+            <path d="M5 12h14M12 5v14" />
+          </svg>
+          <span>Restoker</span>
+        </div> */}
       </section>
 
+      {/* section fullstack developer — horizontal marquee on scroll */}
+      <section
+        ref={marqueeRef}
+        className="marquee-section"
+      >
+        {[
+          { text: "FullStack Developer", outlined: false },
+          { text: "FullStack Developer", outlined: true },
+          { text: "FullStack Developer", outlined: false },
+        ].map((row, i) => (
+          <div key={i} className="marquee-row">
+            {Array.from({ length: 6 }).map((_, j) => (
+              <span
+                key={j}
+                className={`marquee-word ${row.outlined ? "marquee-word--outline" : ""
+                  }`}
+              >
+                {row.text}
+              </span>
+            ))}
+          </div>
+        ))}
+      </section>
+
+      {/* section expanded letters on horizontal */}
+      {/* <section ref={expandedRef} className="expand-section">
+        {[
+          "Fullstack",
+          "Developer",
+          "Fullstack",
+          // "Developer",
+          // "Fullstack",
+        ].map((word, rowIdx) => (
+          <div key={rowIdx} className="expand-row">
+            {word.split("").map((char, charIdx) => (
+              <span key={charIdx} className="expand-letter">
+                {char}
+              </span>
+            ))}
+          </div>
+        ))}
+      </section> */}
+
+      {/* section repeat text - horizontal line animation  */}
       {/* ── Carousel ─────────────────────────────────────────────────── */}
       <div ref={containerRef} className="carousel-container">
         {videosList.map((item, index) => (
@@ -187,11 +397,20 @@ function App() {
         ))}
       </div>
 
+
+
       {/* ── Awwwards Footer ──────────────────────────────────────────── */}
       <footer className="aw-footer">
         {/* Top strip: marquee wordmark */}
         <div className="aw-footer__marquee" aria-hidden="true">
           <div className="aw-footer__marquee-track">
+            {Array.from({ length: 8 }).map((_, i) => (
+              <span key={i} className="aw-footer__marquee-item">
+                Fullstack Developer<em>·</em>
+              </span>
+            ))}
+          </div>
+          <div className="aw-footer__marquee-track" aria-hidden="true">
             {Array.from({ length: 8 }).map((_, i) => (
               <span key={i} className="aw-footer__marquee-item">
                 Fullstack Developer<em>·</em>
